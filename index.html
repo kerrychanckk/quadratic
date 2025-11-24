@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HKDSE Quadratic Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .math-font { font-family: 'Fira Code', monospace; }
+        
+        /* Custom slider styling */
+        input[type=range] {
+            -webkit-appearance: none; 
+            background: transparent; 
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #4f46e5;
+            margin-top: -8px; 
+            cursor: pointer;
+            box-shadow: 0 0 2px rgba(0,0,0,0.5);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #e5e7eb;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col p-4">
+
+    <!-- Back Button -->
+    <div class="w-full max-w-6xl mx-auto mb-4">
+        <a href="index.html" class="inline-flex items-center text-indigo-600 font-medium hover:text-indigo-800 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            Back to Home
+        </a>
+    </div>
+
+    <div class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Left Panel: Controls & Info -->
+        <div class="lg:col-span-1 space-y-6">
+            
+            <!-- Title -->
+            <div class="bg-white p-6 rounded-2xl shadow-lg border border-slate-200">
+                <h1 class="text-2xl font-bold text-slate-800 mb-1">Quadratic Explorer</h1>
+                <p class="text-slate-500 text-sm">HKDSE Math Compulsory Part</p>
+                
+                <div class="mt-4 bg-indigo-50 p-4 rounded-xl border border-indigo-100 text-center">
+                    <span class="text-2xl math-font font-bold text-indigo-700" id="equation-display">y = x²</span>
+                </div>
+
+                <!-- Link to Assessment -->
+                <div class="mt-4">
+                    <a href="quadratic_assessment.html" class="block w-full text-center bg-indigo-600 text-white hover:bg-indigo-700 font-bold py-3 rounded-xl transition shadow-md flex items-center justify-center gap-2">
+                        <span>🎓</span> Parabola Master Assessment
+                    </a>
+                </div>
+            </div>
+
+            <!-- Sliders -->
+            <div class="bg-white p-6 rounded-2xl shadow-lg border border-slate-200 space-y-6">
+                <h2 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">Coefficients</h2>
+                
+                <!-- Slider A -->
+                <div>
+                    <div class="flex justify-between mb-1">
+                        <label class="font-bold text-slate-700 math-font">a (Direction/Width)</label>
+                        <span id="val-a" class="font-bold text-indigo-600 math-font">1.0</span>
+                    </div>
+                    <input type="range" id="slider-a" min="-5" max="5" step="0.1" value="1" class="w-full">
+                </div>
+
+                <!-- Slider B -->
+                <div>
+                    <div class="flex justify-between mb-1">
+                        <label class="font-bold text-slate-700 math-font">b (Position)</label>
+                        <span id="val-b" class="font-bold text-indigo-600 math-font">0.0</span>
+                    </div>
+                    <input type="range" id="slider-b" min="-10" max="10" step="0.5" value="0" class="w-full">
+                </div>
+
+                <!-- Slider C -->
+                <div>
+                    <div class="flex justify-between mb-1">
+                        <label class="font-bold text-slate-700 math-font">c (y-intercept)</label>
+                        <span id="val-c" class="font-bold text-indigo-600 math-font">0.0</span>
+                    </div>
+                    <input type="range" id="slider-c" min="-10" max="10" step="0.5" value="0" class="w-full">
+                </div>
+                
+                <button onclick="resetSliders()" class="w-full py-2 text-sm text-slate-500 hover:bg-slate-100 rounded transition">Reset to Standard</button>
+            </div>
+
+            <!-- Properties Analysis -->
+            <div class="bg-white p-6 rounded-2xl shadow-lg border border-slate-200">
+                <h2 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">Analysis</h2>
+                
+                <ul class="space-y-3 text-sm">
+                    <li class="flex justify-between border-b border-slate-100 pb-2">
+                        <span class="text-slate-600">Direction</span>
+                        <span id="prop-dir" class="font-bold text-slate-800">Upwards</span>
+                    </li>
+                    <li class="flex justify-between border-b border-slate-100 pb-2">
+                        <span class="text-slate-600">Vertex (h, k)</span>
+                        <span id="prop-vertex" class="font-bold text-slate-800 math-font">(0, 0)</span>
+                    </li>
+                    <li class="flex justify-between border-b border-slate-100 pb-2">
+                        <span class="text-slate-600">Axis of Symmetry</span>
+                        <span id="prop-axis" class="font-bold text-slate-800 math-font">x = 0</span>
+                    </li>
+                    <li class="flex justify-between border-b border-slate-100 pb-2">
+                        <span class="text-slate-600">Discriminant (Δ)</span>
+                        <span id="prop-delta" class="font-bold text-slate-800 math-font">0</span>
+                    </li>
+                    <li class="flex justify-between">
+                        <span class="text-slate-600">Roots (x-intercepts)</span>
+                        <span id="prop-roots" class="font-bold text-slate-800 math-font">1 Real Root</span>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+
+        <!-- Right Panel: Canvas -->
+        <div class="lg:col-span-2 bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden relative">
+            <canvas id="graph-canvas" class="w-full h-full block"></canvas>
+            
+            <!-- Legend Overlay -->
+            <div class="absolute top-4 right-4 bg-white/90 backdrop-blur p-3 rounded-lg border border-slate-200 text-xs space-y-1 shadow-sm">
+                <div class="flex items-center"><div class="w-3 h-3 bg-blue-600 rounded-full mr-2"></div> Vertex</div>
+                <div class="flex items-center"><div class="w-3 h-3 bg-red-500 rounded-full mr-2"></div> Roots</div>
+                <div class="flex items-center"><div class="w-3 h-3 bg-green-500 rounded-full mr-2"></div> y-intercept</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('graph-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Inputs
+        const sliderA = document.getElementById('slider-a');
+        const sliderB = document.getElementById('slider-b');
+        const sliderC = document.getElementById('slider-c');
+        
+        // Displays
+        const valA = document.getElementById('val-a');
+        const valB = document.getElementById('val-b');
+        const valC = document.getElementById('val-c');
+        const eqDisplay = document.getElementById('equation-display');
+        const propDir = document.getElementById('prop-dir');
+        const propVertex = document.getElementById('prop-vertex');
+        const propAxis = document.getElementById('prop-axis');
+        const propDelta = document.getElementById('prop-delta');
+        const propRoots = document.getElementById('prop-roots');
+
+        // Canvas settings
+        let width, height;
+        const scale = 30; // Pixels per unit
+        let offsetX, offsetY;
+
+        function resize() {
+            // Get parent dimensions
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height; // Fixed height or responsive
+            
+            // Use CSS height if canvas height is 0 (init load issue fix)
+            if (canvas.height === 0) canvas.height = 600;
+
+            width = canvas.width;
+            height = canvas.height;
+            offsetX = width / 2;
+            offsetY = height / 2;
+            draw();
+        }
+
+        // --- Math Helpers ---
+        function toCanvasX(x) { return offsetX + x * scale; }
+        function toCanvasY(y) { return offsetY - y * scale; } // Flip Y for canvas
+        
+        function drawGrid() {
+            ctx.clearRect(0, 0, width, height);
+            
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.font = "12px Inter";
+            ctx.fillStyle = "#94a3b8";
+            ctx.textAlign = "center";
+            
+            // Vertical lines
+            for (let x = 0; x < width/2; x += scale) {
+                // Right side
+                ctx.beginPath(); ctx.moveTo(offsetX + x, 0); ctx.lineTo(offsetX + x, height); ctx.stroke();
+                // Left side
+                ctx.beginPath(); ctx.moveTo(offsetX - x, 0); ctx.lineTo(offsetX - x, height); ctx.stroke();
+            }
+            // Horizontal lines
+            for (let y = 0; y < height/2; y += scale) {
+                // Up
+                ctx.beginPath(); ctx.moveTo(0, offsetY - y); ctx.lineTo(width, offsetY - y); ctx.stroke();
+                // Down
+                ctx.beginPath(); ctx.moveTo(0, offsetY + y); ctx.lineTo(width, offsetY + y); ctx.stroke();
+            }
+
+            // Axes
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#475569';
+            
+            // X Axis
+            ctx.beginPath(); ctx.moveTo(0, offsetY); ctx.lineTo(width, offsetY); ctx.stroke();
+            // Y Axis
+            ctx.beginPath(); ctx.moveTo(offsetX, 0); ctx.lineTo(offsetX, height); ctx.stroke();
+
+            // Arrowheads
+            // X
+            ctx.beginPath(); ctx.moveTo(width-10, offsetY-5); ctx.lineTo(width, offsetY); ctx.lineTo(width-10, offsetY+5); ctx.fill();
+            // Y
+            ctx.beginPath(); ctx.moveTo(offsetX-5, 10); ctx.lineTo(offsetX, 0); ctx.lineTo(offsetX+5, 10); ctx.fill();
+        }
+
+        function drawGraph() {
+            const a = parseFloat(sliderA.value);
+            const b = parseFloat(sliderB.value);
+            const c = parseFloat(sliderC.value);
+
+            // 1. Draw Parabola
+            ctx.beginPath();
+            ctx.strokeStyle = '#4f46e5'; // Indigo 600
+            ctx.lineWidth = 3;
+
+            // We iterate across the canvas width to draw smoothly
+            let started = false;
+            for (let px = 0; px < width; px += 2) {
+                // Convert pixel x back to math x
+                const x = (px - offsetX) / scale;
+                const y = a * x * x + b * x + c;
+                
+                // Convert math y to pixel y
+                const py = toCanvasY(y);
+
+                // Safety check to avoid drawing infinity lines
+                if (py > -1000 && py < height + 1000) {
+                    if (!started) {
+                        ctx.moveTo(px, py);
+                        started = true;
+                    } else {
+                        ctx.lineTo(px, py);
+                    }
+                } else {
+                    started = false; // Lift pen if out of bounds
+                }
+            }
+            ctx.stroke();
+
+            // 2. Draw Points of Interest
+            
+            // Vertex: x = -b / 2a
+            if (a !== 0) {
+                const vx = -b / (2 * a);
+                const vy = a * vx * vx + b * vx + c;
+                
+                // Axis of Symmetry
+                ctx.beginPath();
+                ctx.strokeStyle = '#93c5fd'; // Blue 300
+                ctx.setLineDash([5, 5]);
+                ctx.lineWidth = 2;
+                ctx.moveTo(toCanvasX(vx), 0);
+                ctx.lineTo(toCanvasX(vx), height);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Draw Vertex Point
+                ctx.fillStyle = '#2563eb';
+                ctx.beginPath();
+                ctx.arc(toCanvasX(vx), toCanvasY(vy), 6, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Y-intercept: (0, c)
+            ctx.fillStyle = '#22c55e'; // Green
+            ctx.beginPath();
+            ctx.arc(toCanvasX(0), toCanvasY(c), 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Roots (Delta)
+            const delta = b*b - 4*a*c;
+            if (a !== 0 && delta >= 0) {
+                const x1 = (-b + Math.sqrt(delta)) / (2*a);
+                const x2 = (-b - Math.sqrt(delta)) / (2*a);
+                
+                ctx.fillStyle = '#ef4444'; // Red
+                ctx.beginPath(); ctx.arc(toCanvasX(x1), toCanvasY(0), 5, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.arc(toCanvasX(x2), toCanvasY(0), 5, 0, Math.PI*2); ctx.fill();
+            }
+            
+            updateInfo(a, b, c, delta);
+        }
+
+        function updateInfo(a, b, c, delta) {
+            // Update value labels
+            valA.textContent = a.toFixed(1);
+            valB.textContent = b.toFixed(1);
+            valC.textContent = c.toFixed(1);
+
+            // Equation String
+            let eq = "y = ";
+            if (a !== 0) eq += `${a !== 1 && a !== -1 ? a : (a === 1 ? '' : '-')}x²`;
+            if (b !== 0) eq += ` ${b > 0 ? '+' : '-'} ${Math.abs(b)}x`;
+            if (c !== 0) eq += ` ${c > 0 ? '+' : '-'} ${Math.abs(c)}`;
+            if (a===0 && b===0 && c===0) eq = "y = 0";
+            eqDisplay.textContent = eq;
+
+            // Properties
+            propDir.textContent = a > 0 ? "Opens Upwards" : (a < 0 ? "Opens Downwards" : "Linear (Not Quadratic)");
+            
+            if (a !== 0) {
+                const vx = -b / (2 * a);
+                const vy = a * vx * vx + b * vx + c;
+                propVertex.textContent = `(${vx.toFixed(2)}, ${vy.toFixed(2)})`;
+                propAxis.textContent = `x = ${vx.toFixed(2)}`;
+            } else {
+                propVertex.textContent = "N/A";
+                propAxis.textContent = "N/A";
+            }
+
+            propDelta.textContent = delta.toFixed(2);
+
+            if (a !== 0) {
+                if (delta > 0) propRoots.textContent = "2 Distinct Real Roots";
+                else if (delta === 0 || Math.abs(delta) < 0.0001) propRoots.textContent = "1 Real Root (Repeated)";
+                else propRoots.textContent = "No Real Roots";
+            } else {
+                propRoots.textContent = "1 Root (Linear)";
+            }
+        }
+
+        function draw() {
+            drawGrid();
+            drawGraph();
+        }
+
+        function resetSliders() {
+            sliderA.value = 1;
+            sliderB.value = 0;
+            sliderC.value = 0;
+            draw();
+        }
+
+        // Event Listeners
+        sliderA.addEventListener('input', draw);
+        sliderB.addEventListener('input', draw);
+        sliderC.addEventListener('input', draw);
+        window.addEventListener('resize', resize);
+
+        // Init
+        // Delay slightly to ensure container has size
+        setTimeout(resize, 100);
+    </script>
+</body>
+</html>
